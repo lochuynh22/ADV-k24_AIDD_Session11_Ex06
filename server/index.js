@@ -9,6 +9,21 @@ import {db} from './db.js';
 const distDir = resolve(fileURLToPath(new URL('../dist', import.meta.url)));
 const port = Number(process.env.PORT) || 5191;
 
+function cancelFutureBookings(booking, scope, now) {
+  const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
+    .map(value => String(value).padStart(2, '0')).join('-');
+  const currentTime = now.toTimeString().slice(0, 5);
+  const following = scope === 'following' && booking.seriesId;
+  const condition = following ? 'series_id = ? AND date >= ?' : 'id = ?';
+  const params = following ? [booking.seriesId, booking.date] : [booking.id];
+  return db.prepare(`
+    UPDATE bookings SET status = 'cancelled'
+    WHERE ${condition} AND status = 'booked'
+      AND (date, start_time) > (?, ?)
+    RETURNING id
+  `).all(...params, today, currentTime).map(row => row.id);
+}
+
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8',
@@ -196,19 +211,7 @@ createServer(async (request, response) => {
     const existing = db.prepare('SELECT id, status, series_id AS seriesId, date FROM bookings WHERE id = ?').get(bookingId);
     if (!existing) return send(response, 404, {error: 'Không tìm thấy lịch đặt'});
 
-    const now = new Date();
-    const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
-      .map(value => String(value).padStart(2, '0')).join('-');
-    const currentTime = now.toTimeString().slice(0, 5);
-    const following = scope === 'following' && existing.seriesId;
-    const condition = following ? 'series_id = ? AND date >= ?' : 'id = ?';
-    const params = following ? [existing.seriesId, existing.date] : [bookingId];
-    const cancelledIds = db.prepare(`
-      UPDATE bookings SET status = 'cancelled'
-      WHERE ${condition} AND status = 'booked'
-        AND (date, start_time) > (?, ?)
-      RETURNING id
-    `).all(...params, today, currentTime).map(row => row.id);
+    const cancelledIds = cancelFutureBookings(existing, scope, new Date());
     if (existing.status === 'booked' && cancelledIds.length === 0) {
       return send(response, 409, {error: 'Không thể hủy lịch đã bắt đầu hoặc đã kết thúc.'});
     }

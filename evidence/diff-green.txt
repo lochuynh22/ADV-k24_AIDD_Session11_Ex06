@@ -1,0 +1,3 @@
+ server/index.js        | 36 +++++++++++++++++-------------------
+ src/MyBookingsView.jsx |  2 +-
+ 2 files changed, 18 insertions(+), 20 deletions(-)

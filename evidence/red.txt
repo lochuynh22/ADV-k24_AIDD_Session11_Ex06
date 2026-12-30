@@ -1,0 +1,100 @@
+
+> test
+> node --test
+
+✔ đặt được một lịch hợp lệ (289.0628ms)
+✔ giờ kết thúc không sau giờ bắt đầu thì bị từ chối (3.2004ms)
+✔ đặt chồng giờ cùng phòng bị từ chối (16.9899ms)
+✔ hai lịch liền kề đều được nhận (24.666ms)
+✔ chuỗi lặp trùng một tuần thì báo ngày trùng, chưa lưu gì (19.2028ms)
+✔ đặt lặp 3 tuần tạo đúng 3 buổi cách nhau 7 ngày (13.1826ms)
+✔ hủy lịch chỉ đổi trạng thái, không xóa dòng (26.9021ms)
+✔ hủy lịch không tồn tại trả 404 (1.8674ms)
+✔ hủy được lịch ngày mai (301.6053ms)
+✖ từ chối hủy lịch hôm qua và giữ Đã đặt (32.2051ms)
+✖ từ chối ngay trong phút bắt đầu theo giờ máy chủ (29.01ms)
+✖ hủy các buổi còn lại bỏ qua buổi đã qua trong chuỗi (27.2905ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 9
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 542.3757
+
+✖ failing tests:
+
+test at tests\cancellation.test.js:35:1
+✖ từ chối hủy lịch hôm qua và giữ Đã đặt (32.2051ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   200,
+  +   'cancelled'
+  -   409,
+  -   'booked'
+    ]
+  
+      at checkSingle (tests/cancellation.test.js:28:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (tests/cancellation.test.js:36:3)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 200, 'cancelled' ],
+    expected: [ 409, 'booked' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\cancellation.test.js:39:1
+✖ từ chối ngay trong phút bắt đầu theo giờ máy chủ (29.01ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   200,
+  +   'cancelled'
+  -   409,
+  -   'booked'
+    ]
+  
+      at checkSingle (tests/cancellation.test.js:28:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (tests/cancellation.test.js:41:3)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 200, 'cancelled' ],
+    expected: [ 409, 'booked' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\cancellation.test.js:44:1
+✖ hủy các buổi còn lại bỏ qua buổi đã qua trong chuỗi (27.2905ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  -   'booked',
+      'cancelled',
+      'cancelled',
+  +   'cancelled'
+    ]
+  
+      at TestContext.<anonymous> (tests/cancellation.test.js:49:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'cancelled', 'cancelled', 'cancelled' ],
+    expected: [ 'booked', 'cancelled', 'cancelled' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

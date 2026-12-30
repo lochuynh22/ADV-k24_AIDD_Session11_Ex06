@@ -1,0 +1,39 @@
+Thu Dec 31 2026 00:09:48 GMT+0700 (Indochina Time)
+Tổng kết dự án 409 {"error":"Không thể hủy lịch đã bắt đầu hoặc đã kết thúc."}
+Kế hoạch đầu năm 200 {"ok":true,"id":5,"status":"cancelled","cancelledIds":[5]}
+Đặt phòng họp
+Đặt phòng
+Phòng họp
+Lịch của tôi
+Lịch của tôi
+Họp nhóm tuần
+
+Phòng Sen
+
+14/12/2026 · 09:00–10:00
+
+Đã đặt
+Hủy lịch
+Demo cho khách
+
+Phòng Mai
+
+15/12/2026 · 14:00–15:30
+
+Đã đặt
+Hủy lịch
+Tổng kết dự án
+
+Phòng Sen
+
+30/12/2026 · 09:00–10:00
+
+Đã đặt
+Hủy lịch
+Kế hoạch đầu năm
+
+Phòng Sen
+
+01/01/2027 · 09:00–10:00
+
+Đã hủy

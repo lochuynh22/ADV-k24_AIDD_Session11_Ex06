@@ -196,26 +196,24 @@ createServer(async (request, response) => {
     const existing = db.prepare('SELECT id, status, series_id AS seriesId, date FROM bookings WHERE id = ?').get(bookingId);
     if (!existing) return send(response, 404, {error: 'Không tìm thấy lịch đặt'});
 
-    let cancelledIds = [];
-    if (scope === 'following' && existing.seriesId) {
-      cancelledIds = db
-        .prepare("SELECT id FROM bookings WHERE series_id = ? AND date >= ? AND status = 'booked' ORDER BY date ASC, id ASC")
-        .all(existing.seriesId, existing.date)
-        .map((row) => row.id);
-      if (cancelledIds.length > 0) {
-        db.prepare("UPDATE bookings SET status = 'cancelled' WHERE series_id = ? AND date >= ? AND status = 'booked'").run(
-          existing.seriesId,
-          existing.date,
-        );
-      }
-    } else {
-      if (existing.status === 'booked') {
-        db.prepare("UPDATE bookings SET status = 'cancelled' WHERE id = ?").run(bookingId);
-        cancelledIds = [bookingId];
-      }
+    const now = new Date();
+    const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
+      .map(value => String(value).padStart(2, '0')).join('-');
+    const currentTime = now.toTimeString().slice(0, 5);
+    const following = scope === 'following' && existing.seriesId;
+    const condition = following ? 'series_id = ? AND date >= ?' : 'id = ?';
+    const params = following ? [existing.seriesId, existing.date] : [bookingId];
+    const cancelledIds = db.prepare(`
+      UPDATE bookings SET status = 'cancelled'
+      WHERE ${condition} AND status = 'booked'
+        AND (date, start_time) > (?, ?)
+      RETURNING id
+    `).all(...params, today, currentTime).map(row => row.id);
+    if (existing.status === 'booked' && cancelledIds.length === 0) {
+      return send(response, 409, {error: 'Không thể hủy lịch đã bắt đầu hoặc đã kết thúc.'});
     }
-
-    return send(response, 200, {ok: true, id: bookingId, status: 'cancelled', cancelledIds});
+    const status = cancelledIds.includes(bookingId) ? 'cancelled' : existing.status;
+    return send(response, 200, {ok: true, id: bookingId, status, cancelledIds});
   }
   if (url.pathname.startsWith('/api/')) {
     return send(response, 404, {error: 'Không tìm thấy'});
